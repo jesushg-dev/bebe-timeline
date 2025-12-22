@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "365425359846",
+    "project_id": "happy-memories-646cb",
+    "storage_bucket": "happy-memories-646cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:365425359846:android:454367663786395f6f7427",
+        "android_client_info": {
+          "package_name": "com.happytroubles.happy_troubles"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsz91hnqfxwDd3t0PoeQT-uT8UaUK4WUc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
