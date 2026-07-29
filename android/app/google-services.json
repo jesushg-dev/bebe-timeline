@@ -12,7 +12,12 @@
           "package_name": "com.happytroubles.happy_troubles"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "365425359846-cnq24hu9irot0k8seglt7u8l8qva61ge.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAsz91hnqfxwDd3t0PoeQT-uT8UaUK4WUc"
@@ -20,7 +25,55 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "365425359846-cnq24hu9irot0k8seglt7u8l8qva61ge.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "365425359846-arl603hvis3kj11gc6iopci093n4gamk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.happytroubles.happyTroubles"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:365425359846:android:dccd53a2982a9ab06f7427",
+        "android_client_info": {
+          "package_name": "com.happytroubles.v2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "365425359846-cnq24hu9irot0k8seglt7u8l8qva61ge.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsz91hnqfxwDd3t0PoeQT-uT8UaUK4WUc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "365425359846-cnq24hu9irot0k8seglt7u8l8qva61ge.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "365425359846-arl603hvis3kj11gc6iopci093n4gamk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.happytroubles.happyTroubles"
+              }
+            }
+          ]
         }
       }
     }

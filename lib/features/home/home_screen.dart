@@ -11,7 +11,10 @@ import '../profile/create_profile_screen.dart';
 import '../profile/baby_model.dart';
 import '../timeline/timeline_service.dart';
 import '../timeline/memory_model.dart';
-import '../timeline/memory_card.dart';
+// import '../timeline/memory_card.dart'; // Replaced by Collage
+import '../timeline/collage_memory_card.dart';
+import 'baby_dashboard_header.dart';
+import 'calendar_tab.dart'; // Import Calendar Tab
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,12 +27,27 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Initial fetch
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final baby = Provider.of<ProfileService>(context, listen: false).currentBaby;
-      if (baby != null) {
-        Provider.of<TimelineService>(context, listen: false).fetchMemories(baby.id);
-      }
+      _checkAndFetchMemories();
     });
+  }
+
+  void _checkAndFetchMemories() {
+    final baby = Provider.of<ProfileService>(context, listen: false).currentBaby;
+    if (baby != null) {
+      // Defer the fetch to the next frame to avoid "setState() called during build"
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Provider.of<TimelineService>(context, listen: false).fetchMemories(baby.id);
+      });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Re-fetch if dependency changes (e.g. auth state or profile update)
+    _checkAndFetchMemories();
   }
 
   @override
@@ -37,87 +55,130 @@ class _HomeScreenState extends State<HomeScreen> {
     final authService = Provider.of<AuthService>(context);
     final user = authService.currentUser;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Happy Troubles'),
-        actions: [
-          if (user != null)
-            IconButton(
-              icon: const Icon(Icons.logout),
-              onPressed: () => authService.signOut(),
-            ),
-        ],
-      ),
-      body: Center(
-        child: user == null
-            ? ElevatedButton(
-                onPressed: () => authService.signIn(),
-                child: const Text('Sign in with Google'),
-              )
-            : Consumer<ProfileService>(
-                builder: (context, profileService, _) {
-                  final baby = profileService.currentBaby;
-                  if (baby == null) {
-                    return Center(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const CreateProfileScreen()),
-                          ).then((_) {
-                             if (mounted) {
-                               final newBaby = Provider.of<ProfileService>(context, listen: false).currentBaby;
-                               if (newBaby != null) {
-                                  Provider.of<TimelineService>(context, listen: false).fetchMemories(newBaby.id);
-                               }
-                             }
-                          });
-                        },
-                        child: const Text('Create Baby Profile'),
-                      ),
-                    );
-                  }
+    if (user == null) {
+      return Scaffold(
+        body: Center(
+          child: ElevatedButton(
+            onPressed: () => authService.signIn(),
+            child: const Text('Sign in with Google'),
+          ),
+        ),
+      );
+    }
 
-                  return Column(
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFF121212), // Matte Black Background
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // 1. Dashboard Header
+                Consumer<ProfileService>(
+                  builder: (context, profileService, _) {
+                    return BabyDashboardHeader(
+                      baby: profileService.currentBaby,
+                      memoriesCount: Provider.of<TimelineService>(context).memories.length,
+                      familyCount: 1, // Placeholder
+                    );
+                  },
+                ),
+
+                // 2. Tab Bar
+                const TabBar(
+                  indicatorColor: Colors.white,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.grey,
+                  tabs: [
+                    Tab(text: 'Timeline', icon: Icon(Icons.view_timeline)),
+                    Tab(text: 'Calendar', icon: Icon(Icons.calendar_month)),
+                  ],
+                ),
+
+                // 3. Tab Views
+                Expanded(
+                  child: TabBarView(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(baby.name, style: Theme.of(context).textTheme.headlineSmall),
-                            IconButton(
-                              icon: const Icon(Icons.add_a_photo),
-                              onPressed: () => _uploadPhoto(context, baby),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Consumer<TimelineService>(
-                          builder: (context, timelineService, _) {
-                            if (timelineService.isLoading) {
-                              return const Center(child: CircularProgressIndicator());
+                      // Timeline Tab
+                      Consumer<TimelineService>(
+                        builder: (context, timelineService, _) {
+                          if (timelineService.isLoading) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          if (timelineService.memories.isEmpty) {
+                            return const Center(child: Text('No memories yet. Add one!', style: TextStyle(color: Colors.white)));
+                          }
+
+                          // GROUPING LOGIC
+                          final groupedMemories = <String, List<Memory>>{};
+                          for (var m in timelineService.memories) {
+                            // Key: "yyyy-MM-dd"
+                            final key = "${m.date.year}-${m.date.month}-${m.date.day}";
+                            if (!groupedMemories.containsKey(key)) {
+                              groupedMemories[key] = [];
                             }
-                            if (timelineService.memories.isEmpty) {
-                              return const Center(child: Text('No memories yet. Add one!'));
-                            }
-                            return ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: timelineService.memories.length,
-                              separatorBuilder: (context, index) => const SizedBox(height: 0), // Spacing handled by card margin
-                              itemBuilder: (context, index) {
-                                final memory = timelineService.memories[index];
-                                return MemoryCard(memory: memory);
-                              },
-                            );
-                          },
-                        ),
+                            groupedMemories[key]!.add(m);
+                          }
+                          
+                          final sortedKeys = groupedMemories.keys.toList()..sort((a, b) => b.compareTo(a)); // Newest first
+
+                          return ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: sortedKeys.length,
+                            separatorBuilder: (context, index) => const SizedBox(height: 16),
+                            itemBuilder: (context, index) {
+                              final key = sortedKeys[index];
+                              final memories = groupedMemories[key]!;
+                              
+                              // Calculate Age for this specific memory group
+                              // (Assuming all memories in group are same day, so same age)
+                              final baby = Provider.of<ProfileService>(context, listen: false).currentBaby;
+                              String ageString = "";
+                              if (baby != null) {
+                                final diff = memories.first.date.difference(baby.birthDate);
+                                final days = diff.inDays;
+                                if (days < 30) {
+                                  ageString = "$days days";
+                                } else {
+                                  final months = (days / 30).floor();
+                                  final remDays = days % 30;
+                                  ageString = "$months months $remDays days";
+                                }
+                              }
+
+                              return CollageMemoryCard(
+                                memories: memories,
+                                ageString: ageString,
+                              );
+                            },
+                          );
+                        },
                       ),
+                      
+                      // Calendar Tab
+                      const CalendarTab(),
                     ],
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            final profileService = Provider.of<ProfileService>(context, listen: false);
+            if (profileService.currentBaby != null) {
+              _uploadPhoto(context, profileService.currentBaby!);
+            }
+          },
+          backgroundColor: const Color(0xFFFFD700), // Gold
+          child: const Icon(Icons.camera_alt, color: Colors.black),
+        ),
       ),
     );
   }

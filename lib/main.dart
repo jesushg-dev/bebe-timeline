@@ -24,7 +24,7 @@ class HappyTroublesApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthService()),
         ChangeNotifierProxyProvider<AuthService, ProfileService>(
           create: (context) => ProfileService(Provider.of<AuthService>(context, listen: false)),
-          update: (_, auth, prev) => ProfileService(auth),
+          update: (_, auth, prev) => prev!..update(auth),
         ),
         ChangeNotifierProvider(create: (_) => TimelineService()),
         ProxyProvider<AuthService, DriveService>(
@@ -35,42 +35,36 @@ class HappyTroublesApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Happy Troubles',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF6B4FA0), // Premium Lavender
-            brightness: Brightness.light,
-            background: const Color(0xFFF9FAFB),
-            surface: Colors.white,
+        themeMode: ThemeMode.dark, // Force Dark Mode
+        theme: ThemeData.dark(), // Fallback
+        darkTheme: ThemeData(
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: const Color(0xFF121212), // Matte Black
+          colorScheme: const ColorScheme.dark(
+            primary: Color(0xFFFFD700), // Gold
+            secondary: Color(0xFFBB86FC), // Soft Purple accent
+            surface: Color(0xFF1E1E1E), // Dark Gray cards
+            background: Color(0xFF121212),
+            onBackground: Colors.white,
           ),
           useMaterial3: true,
-          fontFamily: 'Roboto', // Fallback, could use Google Fonts if added
+          fontFamily: 'Inter', // Will use GoogleFonts later or fallback
           appBarTheme: const AppBarTheme(
             centerTitle: true,
             backgroundColor: Colors.transparent,
             elevation: 0,
-            titleTextStyle: TextStyle(
-              color: Color(0xFF1F2937),
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5,
-            ),
-            iconTheme: IconThemeData(color: Color(0xFF1F2937)),
-          ),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6B4FA0),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              textStyle: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+            iconTheme: IconThemeData(color: Colors.white),
           ),
           cardTheme: const CardThemeData(
-            elevation: 2,
-            shadowColor: Colors.black, 
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+            color: Color(0xFF1E1E1E),
+            elevation: 0,
             margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+          ),
+          textTheme: const TextTheme(
+            headlineSmall: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            bodyMedium: TextStyle(color: Color(0xFFE0E0E0)),
           ),
         ),
         home: const AuthWrapper(),

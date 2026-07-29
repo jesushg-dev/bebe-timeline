@@ -7,17 +7,15 @@ import 'package:flutter/foundation.dart';
 
 class DriveService {
   final GoogleSignIn _googleSignIn;
-  drive.DriveApi? _driveApi;
-
+  
   DriveService(this._googleSignIn);
 
   Future<drive.DriveApi?> getDriveApi() async {
-    if (_driveApi != null) return _driveApi;
     final http.Client? client = await _googleSignIn.authenticatedClient();
     if (client != null) {
-      _driveApi = drive.DriveApi(client);
+      return drive.DriveApi(client);
     }
-    return _driveApi;
+    return null;
   }
 
   /// Creates a folder if it doesn't exist, returns the folder ID.

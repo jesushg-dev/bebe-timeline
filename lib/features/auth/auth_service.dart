@@ -18,6 +18,10 @@ class AuthService extends ChangeNotifier {
   User? get firebaseUser => _firebaseUser;
   GoogleSignIn get googleSignIn => _googleSignIn;
 
+  Future<Map<String, String>> get authHeaders async {
+    return await _currentUser?.authHeaders ?? {};
+  }
+
   AuthService() {
     _googleSignIn.onCurrentUserChanged.listen((GoogleSignInAccount? account) {
       _currentUser = account;

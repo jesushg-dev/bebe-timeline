@@ -4,11 +4,16 @@ import 'baby_model.dart';
 import '../auth/auth_service.dart';
 
 class ProfileService extends ChangeNotifier {
-  final AuthService _authService;
+  AuthService _authService;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   Baby? _currentBaby;
 
   ProfileService(this._authService);
+
+  void update(AuthService auth) {
+    _authService = auth;
+    notifyListeners();
+  }
 
   Baby? get currentBaby => _currentBaby;
 
